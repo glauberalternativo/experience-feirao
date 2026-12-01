@@ -389,7 +389,7 @@ function back(){
  if(S.step===5){S.buy=0}
  if(S.step===6){S.buy=3}
  if(S.step===7){S.cen=null}
- go({1:0,2:1,3:2,4:3,5:4,6:5,7:6}[S.step]??0)
+ go({1:0,2:1,3:2,4:3,5:3,6:5,7:6}[S.step]??0)
 }
 function home(){Object.assign(S,{j:null,buy:0,plan:null,t1:false,t2:false,cen:null,run:false});go(0)}
 function start(id){S.j=J[id];go(1)}
@@ -489,7 +489,7 @@ function render(){
    <div class="task">${fa('fa-bullseye')}<div><span>Sua tarefa</span>Encontre a API que ${j.missao[0]} e evite ${j.missao[1]}.</div></div>
    <div class="rhead" id="rhead"><span>Você buscou por “${j.busca}”</span><span class="pfilter">Filtro</span></div>
    <div id="list"></div>
-   <div class="hint" id="hint" style="opacity:0">${fa('fa-hand-pointer')} Adicione ao carrinho a API que cumpre a sua tarefa</div></div>${pfoot()}</div>`;
+   <div class="hint" id="hint" style="opacity:0">${fa('fa-hand-pointer')} Toque em Comprar na API que cumpre a sua tarefa</div></div>${pfoot()}</div>`;
  }
  /* ---------- 2. Página da API (como no Portal) ---------- */
  else if(S.step===4){
@@ -521,7 +521,7 @@ function render(){
   let b='';
   if(S.buy===0){
    const o=(k,ic,cor,t,s)=>`<button class="opt ${S.plan===k?'sel':''}" onclick="S.plan='${k}';render()"><div class="ic" style="background:${cor}">${fa(ic)}</div><div><b>${t}</b><small>${s}</small></div><span class="radio"></span></button>`;
-   b=`${guide(3,'Contrate a API','Contratar é 100% digital, sem papel. Primeiro, escolha como a empresa vai pagar. Qualquer opção serve.')}${stepper}
+   b=`${guide(3,'Boa, essa é a API certa!','Agora contrate. É 100% digital, sem papel. Primeiro, escolha como a empresa vai pagar. Qualquer opção serve.')}${stepper}
     ${o('Pré-pago','fa-wallet','#B5740C','Pré-pago','Compra créditos antes e vai usando')}
     ${o('Pós-pago','fa-file-invoice-dollar','#0E7E7E','Pós-pago','Usa à vontade e paga no fim do mês')}
     <div class="spacer"></div><button class="btn" ${S.plan?'':'disabled'} onclick="S.buy=1;render()">Continuar ${fa('fa-arrow-right')}</button>`;
@@ -589,11 +589,11 @@ function typeSearch(){const t=S.j.busca,el=document.getElementById('typed');let 
  (function step(){el.textContent=t.slice(0,++i);if(i<t.length)later(step,45);else later(showList,300)})()}
 function showList(){
  document.getElementById('rhead').style.opacity=1;
- document.getElementById('list').innerHTML=CAT.map((c,i)=>`<div class="pin" style="animation-delay:${i*90}ms">${pcard(c,`<button class="pbtn" onclick="pick('${c.id}')">${fa('fa-cart-shopping')} Adicionar ao carrinho</button>`)}</div>`).join('');
+ document.getElementById('list').innerHTML=CAT.map((c,i)=>`<div class="pin" style="animation-delay:${i*90}ms">${pcard(c,`<button class="pbtn" onclick="pick('${c.id}')">${fa('fa-cart-shopping')} Comprar</button>`)}</div>`).join('');
  later(()=>{const h=document.getElementById('hint');if(h)h.style.opacity=1},500);
 }
 function pick(id){
- if(id===S.j.api)return go(4);
+ if(id===S.j.api)return go(5);
  const el=document.getElementById('api-'+id);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
  toast(`Quase! A ${cat(id).nome} não cumpre a tarefa. Lembre: encontre a API que ${S.j.missao[0]}.`);
 }
