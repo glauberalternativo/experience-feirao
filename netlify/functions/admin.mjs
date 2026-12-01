@@ -37,6 +37,13 @@ export default async (req) => {
       await store.setJSON("sorteio", sorteio);
       return Response.json({ ganhador: ganhador.code, visitantes, sorteio });
     }
+    if (body.action === "delete" && typeof body.code === "string") {
+      const code = body.code.toUpperCase();
+      await store.delete("v/" + code);
+      sorteio = sorteio.filter((s) => s.code !== code);
+      await store.setJSON("sorteio", sorteio);
+      return Response.json({ visitantes: visitantes.filter((v) => v.code !== code), sorteio });
+    }
     if (body.action === "limpar-sorteio") {
       sorteio = [];
       await store.setJSON("sorteio", sorteio);

@@ -538,6 +538,19 @@ h2{font-size:23px;line-height:1.2;font-weight:800;margin-top:6px}
 .celc b{display:block;font-size:28px;font-weight:800}
 .celc p{font-size:18px;font-weight:700;color:var(--blue);margin-top:2px}
 .celc small{display:block;font-size:13px;color:#5a6a80;margin-top:10px;line-height:1.4}
+/* v25: quem volta */
+.back{border:1.5px dashed rgba(116,210,231,.5);border-radius:18px;padding:14px 16px;background:rgba(0,153,255,.08);margin-bottom:6px}
+.back.in{background:linear-gradient(90deg,#0099FF,#82CDFF 120%);border:0;box-shadow:0 10px 30px rgba(0,153,255,.35)}
+.back>small{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan)}
+.back.in>small{color:#fff}
+.br{display:flex;align-items:center;gap:14px;margin-top:6px}
+.br span{display:block;font-size:11px;opacity:.75}.br b{font-size:34px;font-weight:800;letter-spacing:.1em;line-height:1}
+.bs{flex:1;text-align:right}.bst{display:flex;gap:6px;justify-content:flex-end}
+.bst i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px dashed rgba(255,255,255,.35);opacity:.5;font-size:12px}
+.bst i.on{border:2px solid #7ee08f;background:rgba(50,160,70,.25);opacity:1;color:#7ee08f}
+.back.in .bst i.on{border-color:#fff;background:rgba(255,255,255,.25);color:#fff}
+.bs p{font-size:12.5px;margin-top:6px;font-weight:600}
+.wel .link{margin-top:10px}
 /* v23: código do sorteio */
 .codechip{align-self:flex-start;display:inline-flex;gap:8px;align-items:center;font-size:13px;background:rgba(0,153,255,.14);border:1px solid rgba(116,210,231,.35);border-radius:999px;padding:7px 12px;margin-top:2px}
 .codechip b{letter-spacing:.08em;color:var(--cyan)}
@@ -771,6 +784,7 @@ let CODE=lsGet('feirao_code');if(!CODE||!/^[A-HJ-NP-Z2-9]{3}$/.test(CODE)){CODE=
 async function track(event,journey,tent=0){
  try{const r=await fetch('/.netlify/functions/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:CODE,device:DEVICE,event,journey}),keepalive:true});
   const j=await r.json().catch(()=>({}));
+  if(Array.isArray(j.feitas)){let mud=false;j.feitas.forEach(k=>{if(J[k]&&!S.done[k]){S.done[k]=1;mud=true}});if(mud){save();if(S.step==='i0'||S.step===0||S.step===7)render()}}
   if(j.conflict&&tent<6){CODE=rnd(3);lsSet('feirao_code',CODE);if(S.step===0||S.step===7)render();return track(event,journey,tent+1)}
  }catch(e){}
 }
@@ -814,8 +828,13 @@ function render(){
    <div class="wcard"><div class="wimg"><img class="wbg" src="assets/hero-bg.webp" alt=""></div><img class="wobj" src="assets/hero-predio.webp" alt="">
     <div class="wtit"><h1>Que tal comandar uma empresa por 3 minutos?</h1></div>
     <div class="wstrip">Complete 3 missões e participe de um <b>sorteio</b> ao final.</div></div>
-   <div class="spacer"></div><div class="wger">Gerência de Inovação Comercial</div>
-   ${idots(0)}<button class="btn" onclick="go('i1')">Começar a experiência ${fa('fa-arrow-right')}</button></div>`;
+   <div class="spacer"></div>${(()=>{const n=ORDER.filter(k=>S.done[k]).length;if(!n)return `<div class="wger">Gerência de Inovação Comercial</div>
+   ${idots(0)}<button class="btn" onclick="go('i1')">Começar a experiência ${fa('fa-arrow-right')}</button>`;
+    return `<div class="back ${n===3?'in':''}"><small>Bem-vindo de volta!</small><div class="br"><div><span>Seu código</span><b>${CODE}</b></div>
+     <div class="bs"><div class="bst">${ORDER.map(k=>`<i class="${S.done[k]?'on':''}">${fa(J[k].icon)}</i>`).join('')}</div>
+     <p>${n===3?'Você já está no sorteio!':`${n} de 3 feitas · falta${3-n>1?'m':''} ${3-n} para o sorteio`}</p></div></div></div>
+    <button class="btn" onclick="go(0)">${n===3?'Ver minhas missões':'Continuar missões'} ${fa('fa-arrow-right')}</button>
+    <button class="link" onclick="go('i1')">Ver a introdução de novo</button>`})()}</div>`;
  }
  else if(S.step==='i1'){
   h=`<div class="screen dark">

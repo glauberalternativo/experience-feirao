@@ -31,5 +31,5 @@ export default async (req) => {
   }
 
   await store.setJSON(key, atual);
-  return Response.json({ ok: true, jornadas: atual.jornadas.length });
+  return Response.json({ ok: true, jornadas: atual.jornadas.length, feitas: atual.jornadas });
 };

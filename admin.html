@@ -63,6 +63,7 @@ td.code{font-weight:800;letter-spacing:.08em;font-size:15px}
 .rev p{opacity:.8;font-size:16px;max-width:460px}
 .rev .ghost{margin-top:24px;font-size:15px;padding:12px 20px}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.del{background:rgba(205,16,16,.15);color:#ff9b9b;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px}.del:hover{background:#CD1010;color:#fff}
 @media (max-width:640px){.hide-sm{display:none}}
 </style>
 </head>
@@ -117,10 +118,10 @@ function painel(){
   <div class="card"><div class="tabs"><button class="tab ${filtro==='todos'?'on':''}" onclick="filtro='todos';painel()">Todos (${v.length})</button>
    <button class="tab ${filtro==='comp'?'on':''}" onclick="filtro='comp';painel()">Completaram as 3 (${comp.length})</button><div class="sp"></div>
    <input placeholder="Buscar código" value="${busca}" oninput="busca=this.value;painel();this.focus();this.setSelectionRange(this.value.length,this.value.length)"></div>
-   ${lista.length?`<table><thead><tr><th>Código</th><th>Jornadas</th><th class="hide-sm">Primeira visita</th><th class="hide-sm">Última atividade</th><th>Status</th></tr></thead><tbody>
+   ${lista.length?`<table><thead><tr><th>Código</th><th>Jornadas</th><th class="hide-sm">Primeira visita</th><th class="hide-sm">Última atividade</th><th>Status</th><th></th></tr></thead><tbody>
    ${lista.map(x=>`<tr><td class="code">${x.code}</td><td><div class="js">${Object.keys(NOMES).map(k=>`<i class="${NOMES[k][1]} ${x.jornadas.includes(k)?'on':''}" title="${NOMES[k][2]}">${NOMES[k][0]}</i>`).join('')}</div></td>
     <td class="hide-sm">${hora(x.primeiraVisita)}</td><td class="hide-sm">${hora(x.ultimaAtividade)}</td>
-    <td>${ganh.has(x.code)?'<span class="st win">Sorteado</span>':x.jornadas.length===3?'<span class="st ok">No sorteio</span>':`<span class="st pend">${x.jornadas.length}/3</span>`}</td></tr>`).join('')}</tbody></table>`
+    <td>${ganh.has(x.code)?'<span class="st win">Sorteado</span>':x.jornadas.length===3?'<span class="st ok">No sorteio</span>':`<span class="st pend">${x.jornadas.length}/3</span>`}</td><td><button class="del" title="Excluir" onclick="excluir('${x.code}')">Excluir</button></td></tr>`).join('')}</tbody></table>`
    :'<div class="empty">Ninguém por aqui ainda.</div>'}</div>`;
 }
 async function sortear(){
@@ -134,6 +135,7 @@ async function sortear(){
   p.textContent='Peça para a pessoa mostrar este código na tela final da experiência.';
  }catch(e){clearInterval(giro);c.textContent='---';t.textContent=e.message}
 }
+async function excluir(c){if(!confirm('Excluir o código '+c+'? Ele sai da lista e do sorteio.'))return;try{await api('POST',{action:'delete',code:c});painel()}catch(e){alert(e.message)}}
 function fechar(){document.getElementById('rev').classList.remove('on');painel()}
 async function limpar(){if(!confirm('Limpar a lista de sorteados? Os códigos voltam a concorrer.'))return;try{await api('POST',{action:'limpar-sorteio'});painel()}catch(e){alert(e.message)}}
 if(pass){api('GET').then(()=>{painel();timer=setInterval(atualizar,15000)}).catch(()=>telaLogin())}else telaLogin();
