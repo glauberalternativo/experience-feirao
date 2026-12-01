@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel do sorteio · APIs Estratégicas</title>
+<style>
+@font-face{font-family:'Rawline';font-weight:400;src:url('fonts/rawline-400.woff2') format('woff2')}
+@font-face{font-family:'Rawline';font-weight:600;src:url('fonts/rawline-600.woff2') format('woff2')}
+@font-face{font-family:'Rawline';font-weight:700;src:url('fonts/rawline-700.woff2') format('woff2')}
+@font-face{font-family:'Rawline';font-weight:800;src:url('fonts/rawline-800.woff2') format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#000A1D;--navy2:#02132F;--azure:#0099FF;--cyan:#74D2E7;--ok:#32A046}
+body{font-family:Rawline,Inter,system-ui,sans-serif;background:radial-gradient(120% 60% at 50% 0%,#0b2d63,var(--navy2) 45%,var(--navy));color:#fff;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:24px 18px 60px}
+.hdr{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hdr img{height:20px}.hdr .dv{width:2px;height:20px;background:var(--azure);border-radius:2px}
+.hdr span{font-weight:700;font-size:16px}
+.hdr .sp{flex:1}
+button{font:inherit;cursor:pointer;border:0}
+.ghost{background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px}
+h1{font-size:30px;font-weight:800;margin:26px 0 4px}
+.sub{opacity:.7;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:20px}
+.kpi{background:rgba(255,255,255,.06);border:1px solid rgba(116,210,231,.2);border-radius:18px;padding:16px 18px}
+.kpi small{display:block;font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.kpi b{display:block;font-size:34px;font-weight:800;margin-top:4px}
+.kpi.hl{background:linear-gradient(90deg,#0099FF,#82CDFF 120%);border:0}
+.kpi.hl small{opacity:.9}
+.draw{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--azure);color:#fff;border-radius:14px;padding:15px 26px;font-weight:800;font-size:17px;box-shadow:0 10px 30px rgba(0,153,255,.35)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.winners{display:flex;gap:8px;flex-wrap:wrap}
+.wchip{background:rgba(50,160,70,.18);border:1px solid rgba(126,224,143,.4);color:#9ef0ac;border-radius:999px;padding:6px 12px;font-weight:800;letter-spacing:.06em;font-size:14px}
+.card{margin-top:22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.tab{background:rgba(255,255,255,.06);color:#cfe6ff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
+.tab.on{background:var(--azure);color:#fff}
+.tabs .sp{flex:1}.tabs input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;color:#fff;font:inherit;font-size:13px;width:160px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;padding:8px 10px;font-weight:700}
+td{padding:11px 10px;border-top:1px solid rgba(255,255,255,.07)}
+td.code{font-weight:800;letter-spacing:.08em;font-size:15px}
+.js{display:flex;gap:6px}
+.js i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.06);color:rgba(255,255,255,.3)}
+.js i.on.e{background:#F87919;color:#fff}.js i.on.b{background:#6A4FB6;color:#fff}.js i.on.v{background:#005CA8;color:#fff}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.st.ok{background:rgba(50,160,70,.2);color:#9ef0ac}.st.pend{background:rgba(255,255,255,.07);color:#cfd8e6}.st.win{background:#FFD43B;color:#3a2a00}
+.empty{text-align:center;padding:30px;opacity:.6}
+/* login */
+.login{max-width:360px;margin:16vh auto 0;background:rgba(255,255,255,.05);border:1px solid rgba(116,210,231,.25);border-radius:22px;padding:26px}
+.login h2{font-size:22px;margin:18px 0 6px}.login p{font-size:13px;opacity:.7}
+.login input{width:100%;margin-top:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:13px 14px;color:#fff;font:inherit;font-size:16px}
+.login .btn{width:100%;margin-top:14px}
+.err{color:#ff9b9b;font-size:13px;margin-top:10px;min-height:18px}
+/* revelação */
+.rev{position:fixed;inset:0;background:rgba(0,10,29,.85);display:none;align-items:center;justify-content:center;z-index:9;flex-direction:column;text-align:center;padding:20px}
+.rev.on{display:flex}
+.rev small{font-size:16px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.1em}
+.rev .code{font-size:clamp(56px,14vw,120px);font-weight:800;letter-spacing:.08em;margin:10px 0;text-shadow:0 0 40px rgba(0,153,255,.7)}
+.rev .code.final{color:#FFD43B;animation:pop .5s}
+.rev p{opacity:.8;font-size:16px;max-width:460px}
+.rev .ghost{margin-top:24px;font-size:15px;padding:12px 20px}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (max-width:640px){.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="root"></div>
+<div class="rev" id="rev"><small id="revt">Sorteando...</small><div class="code" id="revc">---</div><p id="revp"></p><button class="ghost" onclick="fechar()">Fechar</button></div>
+<script>
+const HDR=`<div class="hdr"><img src="assets/logo-prodesp.svg" alt="Prodesp"><i class="dv"></i><span>APIs Estratégicas</span><div class="sp"></div>`;
+const NOMES={empresas:['E','e','Empresas'],biometria:['B','b','Biometria'],veiculos:['V','v','Veículos']};
+let pass='';try{pass=sessionStorage.getItem('feirao_admin')||''}catch(e){}
+let dados={visitantes:[],sorteio:[]},filtro='todos',busca='',timer=null;
+const root=document.getElementById('root');
+const hora=iso=>iso?new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+
+async function api(method,body){
+ const r=await fetch('/.netlify/functions/admin',{method,headers:{'x-admin-pass':pass,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({error:'Falha ao falar com o servidor'}));
+ if(r.status===401){sair();throw new Error('Senha incorreta')}
+ if(j.visitantes)dados={visitantes:j.visitantes,sorteio:j.sorteio||[]};
+ if(!r.ok)throw new Error(j.error||'Erro');
+ return j;
+}
+function telaLogin(msg){
+ clearInterval(timer);
+ root.innerHTML=`<div class="login">${HDR}</div><h2>Painel do sorteio</h2><p>Acesso restrito à equipe da GCT.</p>
+  <input id="pw" type="password" placeholder="Senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
+  <button class="btn" onclick="entrar()">Entrar</button><div class="err" id="err">${msg||''}</div></div>`;
+ document.getElementById('pw').focus();
+}
+async function entrar(){
+ pass=document.getElementById('pw').value;
+ try{await api('GET');try{sessionStorage.setItem('feirao_admin',pass)}catch(e){}painel();timer=setInterval(atualizar,15000)}
+ catch(e){document.getElementById('err').textContent=e.message}
+}
+function sair(){pass='';try{sessionStorage.removeItem('feirao_admin')}catch(e){}telaLogin('Informe a senha para continuar.')}
+async function atualizar(){try{await api('GET');painel()}catch(e){}}
+function painel(){
+ const v=[...dados.visitantes].sort((a,b)=>(b.ultimaAtividade||'').localeCompare(a.ultimaAtividade||''));
+ const comp=v.filter(x=>x.jornadas.length===3);
+ const ganh=new Set(dados.sorteio.map(s=>s.code));
+ const elegiveis=comp.filter(x=>!ganh.has(x.code)).length;
+ const totalJ=v.reduce((s,x)=>s+x.jornadas.length,0);
+ let lista=filtro==='comp'?comp:v;
+ if(busca)lista=lista.filter(x=>x.code.includes(busca.toUpperCase()));
+ root.innerHTML=`${HDR}<button class="ghost" onclick="atualizar()">Atualizar</button><button class="ghost" onclick="sair()">Sair</button></div>
+  <h1>Painel do sorteio</h1><p class="sub">Feirão Comercial · Gerência de Inovação Comercial (GCT). Atualiza sozinho a cada 15 segundos.</p>
+  <div class="kpis"><div class="kpi"><small>Visitantes</small><b>${v.length}</b></div><div class="kpi"><small>Jornadas concluídas</small><b>${totalJ}</b></div>
+   <div class="kpi hl"><small>Completaram as 3</small><b>${comp.length}</b></div><div class="kpi"><small>Elegíveis agora</small><b>${elegiveis}</b></div></div>
+  <div class="draw"><button class="btn" ${elegiveis?'':'disabled'} onclick="sortear()">🎉 Sortear entre quem completou as 3</button>
+   <div class="winners">${dados.sorteio.map((s,i)=>`<span class="wchip">${i+1}º ${s.code}</span>`).join('')}</div>
+   ${dados.sorteio.length?`<button class="ghost" onclick="limpar()">Limpar sorteados</button>`:''}</div>
+  <div class="card"><div class="tabs"><button class="tab ${filtro==='todos'?'on':''}" onclick="filtro='todos';painel()">Todos (${v.length})</button>
+   <button class="tab ${filtro==='comp'?'on':''}" onclick="filtro='comp';painel()">Completaram as 3 (${comp.length})</button><div class="sp"></div>
+   <input placeholder="Buscar código" value="${busca}" oninput="busca=this.value;painel();this.focus();this.setSelectionRange(this.value.length,this.value.length)"></div>
+   ${lista.length?`<table><thead><tr><th>Código</th><th>Jornadas</th><th class="hide-sm">Primeira visita</th><th class="hide-sm">Última atividade</th><th>Status</th></tr></thead><tbody>
+   ${lista.map(x=>`<tr><td class="code">${x.code}</td><td><div class="js">${Object.keys(NOMES).map(k=>`<i class="${NOMES[k][1]} ${x.jornadas.includes(k)?'on':''}" title="${NOMES[k][2]}">${NOMES[k][0]}</i>`).join('')}</div></td>
+    <td class="hide-sm">${hora(x.primeiraVisita)}</td><td class="hide-sm">${hora(x.ultimaAtividade)}</td>
+    <td>${ganh.has(x.code)?'<span class="st win">Sorteado</span>':x.jornadas.length===3?'<span class="st ok">No sorteio</span>':`<span class="st pend">${x.jornadas.length}/3</span>`}</td></tr>`).join('')}</tbody></table>`
+   :'<div class="empty">Ninguém por aqui ainda.</div>'}</div>`;
+}
+async function sortear(){
+ const rev=document.getElementById('rev'),c=document.getElementById('revc'),t=document.getElementById('revt'),p=document.getElementById('revp');
+ const pool=dados.visitantes.filter(x=>x.jornadas.length===3).map(x=>x.code);
+ rev.classList.add('on');c.className='code';t.textContent='Sorteando...';p.textContent='';
+ const giro=setInterval(()=>{c.textContent=pool[Math.floor(Math.random()*pool.length)]||'---'},70);
+ try{
+  const [r]=await Promise.all([api('POST',{action:'draw'}),new Promise(ok=>setTimeout(ok,2600))]);
+  clearInterval(giro);c.textContent=r.ganhador;c.className='code final';t.textContent='Código sorteado';
+  p.textContent='Peça para a pessoa mostrar este código na tela final da experiência.';
+ }catch(e){clearInterval(giro);c.textContent='---';t.textContent=e.message}
+}
+function fechar(){document.getElementById('rev').classList.remove('on');painel()}
+async function limpar(){if(!confirm('Limpar a lista de sorteados? Os códigos voltam a concorrer.'))return;try{await api('POST',{action:'limpar-sorteio'});painel()}catch(e){alert(e.message)}}
+if(pass){api('GET').then(()=>{painel();timer=setInterval(atualizar,15000)}).catch(()=>telaLogin())}else telaLogin();
+</script>
+</body>
+</html>
