@@ -795,6 +795,8 @@ let CODE=lsGet('feirao_code');if(!CODE||!/^[A-HJ-NP-Z2-9]{3}$/.test(CODE)){CODE=
 async function track(event,journey,tent=0){
  try{const r=await fetch('/.netlify/functions/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:CODE,device:DEVICE,event,journey}),keepalive:true});
   const j=await r.json().catch(()=>({}));
+  if(j.reset&&tent<6){S.done={};if(journey&&J[journey])S.done[journey]=1;save();CODE=rnd(3);lsSet('feirao_code',CODE);render();return track(event,journey,tent+1)}
+  if(j.novo&&event==='visit'&&Object.keys(S.done).length){S.done={};save();render()}
   if(Array.isArray(j.feitas)){let mud=false;j.feitas.forEach(k=>{if(J[k]&&!S.done[k]){S.done[k]=1;mud=true}});if(mud){save();if(S.step==='i0'||S.step===0||S.step===7)render()}}
   if(j.conflict&&tent<6){CODE=rnd(3);lsSet('feirao_code',CODE);if(S.step===0||S.step===7)render();return track(event,journey,tent+1)}
  }catch(e){}

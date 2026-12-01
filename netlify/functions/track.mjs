@@ -13,6 +13,8 @@ export default async (req) => {
   if (!CODE_RE.test(code)) return Response.json({ ok: false }, { status: 400 });
 
   const store = getStore({ name: "feirao", consistency: "strong" });
+  // Código excluído pelo administrador: o celular precisa zerar o progresso e gerar outro código.
+  if (await store.get("x/" + code)) return Response.json({ ok: false, reset: true });
   const key = "v/" + code;
   const agora = new Date().toISOString();
   const device = String(body.device || "").slice(0, 40);
@@ -31,5 +33,5 @@ export default async (req) => {
   }
 
   await store.setJSON(key, atual);
-  return Response.json({ ok: true, jornadas: atual.jornadas.length, feitas: atual.jornadas });
+  return Response.json({ ok: true, novo: !existente, jornadas: atual.jornadas.length, feitas: atual.jornadas });
 };

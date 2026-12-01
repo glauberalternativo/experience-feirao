@@ -47,7 +47,7 @@ export default async (req) => {
 
     if (body.action === "delete" && typeof body.code === "string") {
       const code = body.code.toUpperCase();
-      await store.delete("v/" + code);
+      await Promise.all([store.delete("v/" + code), store.setJSON("x/" + code, { em: new Date().toISOString() })]);
       visitantes = visitantes.filter((v) => v.code !== code);
       sorteio = sorteio.filter((s) => s.code !== code);
       await store.setJSON("sorteio", sorteio);
