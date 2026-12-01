@@ -11,6 +11,12 @@
   to = "/admin.html"
   status = 200
 
+# Telão com o cronômetro do próximo sorteio
+[[redirects]]
+  from = "/telao"
+  to = "/telao.html"
+  status = 200
+
 # Não expor o código das funções nem arquivos de configuração
 [[redirects]]
   from = "/netlify/*"

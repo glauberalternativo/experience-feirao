@@ -64,6 +64,15 @@ td.code{font-weight:800;letter-spacing:.08em;font-size:15px}
 .rev .ghost{margin-top:24px;font-size:15px;padding:12px 20px}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 .del{background:rgba(205,16,16,.15);color:#ff9b9b;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px}.del:hover{background:#CD1010;color:#fff}
+.tcard{margin-top:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:rgba(255,255,255,.06);border:1px solid rgba(116,210,231,.25);border-radius:18px;padding:14px 18px}
+.tl small{display:block;font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.tl b{display:block;font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}.tl b.now{color:#FFD43B}
+.tl span{font-size:12.5px;opacity:.75}
+.tctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tctl label{font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.tctl input{width:70px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px;color:#fff;font:inherit;font-size:15px;text-align:center}
+.btn.sm{padding:10px 16px;font-size:14px;box-shadow:none}
+a.ghost{text-decoration:none}
 @media (max-width:640px){.hide-sm{display:none}}
 </style>
 </head>
@@ -74,7 +83,7 @@ td.code{font-weight:800;letter-spacing:.08em;font-size:15px}
 const HDR=`<div class="hdr"><img src="assets/logo-prodesp.svg" alt="Prodesp"><i class="dv"></i><span>APIs Estratégicas</span><div class="sp"></div>`;
 const NOMES={empresas:['E','e','Empresas'],biometria:['B','b','Biometria'],veiculos:['V','v','Veículos']};
 let pass='';try{pass=sessionStorage.getItem('feirao_admin')||''}catch(e){}
-let dados={visitantes:[],sorteio:[]},filtro='todos',busca='',timer=null;
+let dados={visitantes:[],sorteio:[],timer:{running:false,intervalMin:20,nextAt:null}},offset=0,filtro='todos',busca='',timer=null;
 const root=document.getElementById('root');
 const hora=iso=>iso?new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 
@@ -82,7 +91,8 @@ async function api(method,body){
  const r=await fetch('/.netlify/functions/admin',{method,headers:{'x-admin-pass':pass,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
  const j=await r.json().catch(()=>({error:'Falha ao falar com o servidor'}));
  if(r.status===401){sair();throw new Error('Senha incorreta')}
- if(j.visitantes)dados={visitantes:j.visitantes,sorteio:j.sorteio||[]};
+ if(j.visitantes)dados={visitantes:j.visitantes,sorteio:j.sorteio||[],timer:j.timer||dados.timer};
+ if(j.agora)offset=new Date(j.agora).getTime()-Date.now();
  if(!r.ok)throw new Error(j.error||'Erro');
  return j;
 }
@@ -99,7 +109,7 @@ async function entrar(){
  catch(e){document.getElementById('err').textContent=e.message}
 }
 function sair(){pass='';try{sessionStorage.removeItem('feirao_admin')}catch(e){}telaLogin('Informe a senha para continuar.')}
-async function atualizar(){try{await api('GET');painel()}catch(e){}}
+async function atualizar(){try{await api('GET');const a=document.activeElement;if(a&&a.id==='tmin')return;painel()}catch(e){}}
 function painel(){
  const v=[...dados.visitantes].sort((a,b)=>(b.ultimaAtividade||'').localeCompare(a.ultimaAtividade||''));
  const comp=v.filter(x=>x.jornadas.length===3);
@@ -112,6 +122,11 @@ function painel(){
   <h1>Painel do sorteio</h1><p class="sub">Feirão Comercial · Gerência de Inovação Comercial (GCT). Atualiza sozinho a cada 15 segundos.</p>
   <div class="kpis"><div class="kpi"><small>Visitantes</small><b>${v.length}</b></div><div class="kpi"><small>Jornadas concluídas</small><b>${totalJ}</b></div>
    <div class="kpi hl"><small>Completaram as 3</small><b>${comp.length}</b></div><div class="kpi"><small>Elegíveis agora</small><b>${elegiveis}</b></div></div>
+  <div class="tcard"><div class="tl"><small>Próximo sorteio</small><b id="tclk">--:--</b><span id="tst"></span></div>
+   <div class="tctl"><label>Intervalo <input id="tmin" type="number" min="1" max="240" value="${dados.timer.intervalMin||20}"> min</label>
+    <button class="btn sm" onclick="timerStart()">${dados.timer.running?'Reiniciar contagem':'Iniciar contagem'}</button>
+    ${dados.timer.running?'<button class="ghost" onclick="timerPause()">Pausar</button>':''}
+    <a class="ghost" href="/telao" target="_blank" rel="noopener">Abrir telão ↗</a></div></div>
   <div class="draw"><button class="btn" ${elegiveis?'':'disabled'} onclick="sortear()">🎉 Sortear entre quem completou as 3</button>
    <div class="winners">${dados.sorteio.map((s,i)=>`<span class="wchip">${i+1}º ${s.code}</span>`).join('')}</div>
    ${dados.sorteio.length?`<button class="ghost" onclick="limpar()">Limpar sorteados</button>`:''}</div>
@@ -136,6 +151,13 @@ async function sortear(){
  }catch(e){clearInterval(giro);c.textContent='---';t.textContent=e.message}
 }
 async function excluir(c){if(!confirm('Excluir o código '+c+'? Ele sai da lista e do sorteio.'))return;try{await api('POST',{action:'delete',code:c});painel()}catch(e){alert(e.message)}}
+async function timerStart(){const m=+document.getElementById('tmin').value||20;try{await api('POST',{action:'timer-start',intervalMin:m});painel()}catch(e){alert(e.message)}}
+async function timerPause(){try{await api('POST',{action:'timer-pause'});painel()}catch(e){alert(e.message)}}
+setInterval(()=>{const c=document.getElementById('tclk'),st=document.getElementById('tst');if(!c)return;const t=dados.timer;
+ if(!t.running||!t.nextAt){c.textContent='--:--';st.textContent='Contagem parada';c.className='';return}
+ const r=new Date(t.nextAt).getTime()-(Date.now()+offset);
+ if(r<=0){c.textContent='00:00';c.className='now';st.textContent='Hora de sortear! Depois do sorteio, a contagem recomeça sozinha.';return}
+ const s=Math.ceil(r/1000);c.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');c.className='';st.textContent='A cada '+t.intervalMin+' min';},250);
 function fechar(){document.getElementById('rev').classList.remove('on');painel()}
 async function limpar(){if(!confirm('Limpar a lista de sorteados? Os códigos voltam a concorrer.'))return;try{await api('POST',{action:'limpar-sorteio'});painel()}catch(e){alert(e.message)}}
 if(pass){api('GET').then(()=>{painel();timer=setInterval(atualizar,15000)}).catch(()=>telaLogin())}else telaLogin();

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Próximo sorteio · APIs Estratégicas</title>
+<style>
+@font-face{font-family:'Rawline';font-weight:500;src:url('fonts/rawline-500.woff2') format('woff2')}
+@font-face{font-family:'Rawline';font-weight:700;src:url('fonts/rawline-700.woff2') format('woff2')}
+@font-face{font-family:'Rawline';font-weight:800;src:url('fonts/rawline-800.woff2') format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Rawline,Inter,system-ui,sans-serif;color:#fff;overflow:hidden;
+ background:radial-gradient(90% 70% at 50% 0%,#0b2d63 0%,#02132F 50%,#000A1D 100%)}
+.wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 4vw;text-align:center}
+.hdr{display:flex;align-items:center;gap:2vw;position:absolute;top:5vh}
+.hdr img{height:clamp(22px,3.2vh,40px)}.hdr .dv{width:3px;height:clamp(22px,3.2vh,40px);background:#0099FF;border-radius:3px}
+.hdr span{font-weight:700;font-size:clamp(18px,2.8vh,34px)}
+.lbl{font-size:clamp(20px,3.6vh,44px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+ background:linear-gradient(90deg,#36AEFE,#74D2E7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.clock{font-weight:800;font-size:clamp(120px,30vh,380px);line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin:2vh 0;
+ text-shadow:0 0 60px rgba(0,153,255,.55)}
+.bar{width:min(70vw,1100px);height:clamp(8px,1.2vh,14px);border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0099FF,#82CDFF);transition:width 1s linear}
+.sub{margin-top:4vh;font-size:clamp(18px,3vh,36px);font-weight:500;opacity:.85}
+.sub b{color:#74D2E7}
+.win{margin-top:4vh;display:none;align-items:center;gap:1.5vw;padding:1.6vh 2.4vw;border-radius:999px;background:rgba(50,160,70,.16);border:2px solid rgba(126,224,143,.45)}
+.win small{font-size:clamp(14px,2.2vh,26px);font-weight:700;color:#9ef0ac;text-transform:uppercase;letter-spacing:.08em}
+.win b{font-size:clamp(28px,5vh,60px);font-weight:800;letter-spacing:.12em}
+.agora .clock{color:#FFD43B;text-shadow:0 0 60px rgba(255,212,59,.6);animation:pulse 1s ease-in-out infinite}
+.agora .lbl{background:linear-gradient(90deg,#FFD43B,#FFB020);-webkit-background-clip:text;background-clip:text}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.fs{position:fixed;right:20px;bottom:20px;background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+:fullscreen .fs{display:none}
+.off{position:fixed;left:20px;bottom:20px;font-size:13px;opacity:.5}
+</style>
+</head>
+<body>
+<div class="wrap" id="w">
+ <div class="hdr"><img src="assets/logo-prodesp.svg" alt="Prodesp"><i class="dv"></i><span>APIs Estratégicas</span></div>
+ <div class="lbl" id="lbl">Próximo sorteio em</div>
+ <div class="clock" id="clk">--:--</div>
+ <div class="bar"><i id="bar"></i></div>
+ <div class="sub" id="sub">Complete as <b>3 jornadas</b> da experiência e participe!</div>
+ <div class="win" id="win"><small>Último código sorteado</small><b id="wc">---</b></div>
+</div>
+<button class="fs" onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">Tela cheia</button>
+<div class="off" id="off"></div>
+<script>
+let T={running:false,intervalMin:20,nextAt:null,lastWinner:null},offset=0;
+const $=id=>document.getElementById(id);
+async function buscar(){
+ try{const r=await fetch('/.netlify/functions/timer',{cache:'no-store'});const j=await r.json();
+  offset=new Date(j.agora).getTime()-Date.now();T=j;$('off').textContent=''}
+ catch(e){$('off').textContent='Sem conexão, tentando de novo...'}
+}
+function tick(){
+ const w=$('w'),agora=Date.now()+offset;
+ if(T.lastWinner){$('win').style.display='inline-flex';$('wc').textContent=T.lastWinner.code}else $('win').style.display='none';
+ if(!T.running||!T.nextAt){w.classList.remove('agora');$('lbl').textContent='Sorteio em breve';$('clk').textContent='--:--';$('bar').style.width='0';return}
+ const rest=new Date(T.nextAt).getTime()-agora;
+ if(rest<=0){w.classList.add('agora');$('lbl').textContent='É hora do sorteio!';$('clk').textContent='00:00';$('bar').style.width='100%';return}
+ w.classList.remove('agora');$('lbl').textContent='Próximo sorteio em';
+ const s=Math.ceil(rest/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;
+ $('clk').textContent=(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(ss).padStart(2,'0');
+ const tot=T.intervalMin*60000;$('bar').style.width=Math.min(100,Math.max(0,100-rest/tot*100))+'%';
+}
+buscar();setInterval(buscar,5000);setInterval(tick,250);
+try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>
